@@ -1,6 +1,6 @@
 import type { BlogPost, BlogPostMeta } from '@/types/blog';
 
-function parseFrontmatter(content: string): { data: Record<string, any>; content: string } {
+function parseFrontmatter(content: string): { data: Partial<BlogPostMeta>; content: string } {
   const frontmatterRegex = /^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/;
   const match = content.match(frontmatterRegex);
   
@@ -10,7 +10,7 @@ function parseFrontmatter(content: string): { data: Record<string, any>; content
   
   const frontmatterStr = match[1];
   const markdownContent = match[2];
-  const data: Record<string, any> = {};
+  const data: Partial<BlogPostMeta> & Record<string, string | string[]> = {};
   
   const lines = frontmatterStr.split('\n');
   for (const line of lines) {
@@ -25,17 +25,18 @@ function parseFrontmatter(content: string): { data: Record<string, any>; content
       value = value.slice(1, -1);
     }
     
-    if (value.startsWith('[') && value.endsWith(']')) {
+    if (key === 'tags') {
       try {
-        data[key] = JSON.parse(value);
+        const tags: unknown = JSON.parse(value);
+        if (Array.isArray(tags)) data.tags = tags.filter(tag => typeof tag === "string");
       } catch {
-        data[key] = value;
+        data.tags = [];
       }
     } else {
       data[key] = value;
     }
   }
-  
+
   return { data, content: markdownContent };
 }
 

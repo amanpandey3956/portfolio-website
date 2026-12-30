@@ -1,32 +1,20 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
-import { Footer } from "./Footer";
-import { AnnouncementBar } from "./AnnouncementBar";
 import { FloatingHireMeButton } from "./FloatingHireMeButton";
-import { useAnnouncement } from "./AnnouncementContext";
+import { Footer } from "./Footer";
 
-interface LayoutProps {
-  children: ReactNode;
-}
-
-function LayoutContent({ children }: LayoutProps) {
-  const { isAnnouncementVisible } = useAnnouncement();
-  
+export function Layout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="fixed top-0 left-0 right-0 z-50 isolate">
-        <AnnouncementBar />
-        <Navbar />
-      </div>
-      <main className={`flex-1 relative z-0 transition-all duration-300 ${isAnnouncementVisible ? "pt-32" : "pt-20"}`}>
+    <div className="site-layout min-h-screen flex flex-col">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main" className="flex-1">
         {children}
       </main>
       <Footer />
       <FloatingHireMeButton />
     </div>
   );
-}
-
-export function Layout({ children }: LayoutProps) {
-  return <LayoutContent>{children}</LayoutContent>;
 }

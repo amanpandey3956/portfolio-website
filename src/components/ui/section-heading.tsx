@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 
 interface SectionHeadingProps {
   title: string;
+  as?: "h1" | "h2";
   subtitle?: string;
   eyebrow?: string;
   children?: ReactNode;
@@ -15,6 +16,7 @@ export function SectionHeading({
   eyebrow,
   children,
   centered = true,
+  as: Heading = "h2",
 }: SectionHeadingProps) {
   return (
     <motion.div
@@ -34,9 +36,9 @@ export function SectionHeading({
         <span className="h-2 w-2 rounded-full bg-primary" />
       </div>
 
-      <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground text-balance">
+      <Heading className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground text-balance">
         {title}
-      </h2>
+      </Heading>
 
       {subtitle && (
         <motion.p

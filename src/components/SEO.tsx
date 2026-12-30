@@ -12,14 +12,14 @@ interface SEOProps {
   tags?: string[];
 }
 
-const BASE_URL = "https://amanpandey-portfolio.vercel.app/"; 
+const BASE_URL = "https://amanpandey-portfolio.vercel.app";
 
 export const SEO = ({
-  title = "Aman Pandey | DevOps Engineer,",
-  description = "Software Engineer specializing in React, TypeScript, Kubernetes, and Cloud Native technologies. Building scalable web applications and sharing knowledge through technical blogs.",
+  title = "Aman Pandey | DevOps Engineer",
+  description = "DevOps engineer building reliable cloud infrastructure with Kubernetes, AWS, Terraform, and Go. Explore my work experience and technical writing.",
   keywords = "Aman Pandey, DevOps Engineer, Full Stack Developer, React Developer, TypeScript, Kubernetes, Docker, Cloud Native, Web Development, Frontend Developer, DevOps",
   image = "/projects/myimg.webp",
-  url = BASE_URL,
+  url = BASE_URL + "/",
   type = "website",
   author = "Aman Pandey",
   publishedTime,
@@ -40,11 +40,7 @@ export const SEO = ({
         name: "Aman Pandey",
         url: BASE_URL,
         image: `${BASE_URL}/projects/myimg.webp`,
-        jobTitle: "DevOps Engineer,",
-        worksFor: {
-          "@type": "Organization",
-          name: "CloudRaft",
-        },
+        jobTitle: "DevOps Engineer",
         sameAs: [
           "https://github.com/amanpandey3956",
           "https://www.linkedin.com/in/amanpandey1213/",

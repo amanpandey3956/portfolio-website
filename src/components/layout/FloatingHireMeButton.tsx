@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { HireMeButton } from "@/components/ui/hire-me-button";
@@ -6,14 +6,9 @@ import { HireMeButton } from "@/components/ui/hire-me-button";
 const HIRE_ME_DISMISSED_KEY = "hire_me_button_dismissed";
 
 export function FloatingHireMeButton() {
-  const [isDismissed, setIsDismissed] = useState(false);
-
-  useEffect(() => {
-    const dismissed = localStorage.getItem(HIRE_ME_DISMISSED_KEY);
-    if (dismissed === "true") {
-      setIsDismissed(true);
-    }
-  }, []);
+  const [isDismissed, setIsDismissed] = useState(
+    () => localStorage.getItem(HIRE_ME_DISMISSED_KEY) === "true",
+  );
 
   const handleDismiss = () => {
     setIsDismissed(true);
@@ -27,7 +22,7 @@ export function FloatingHireMeButton() {
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 2, type: "spring", stiffness: 200 }}
-      className="fixed bottom-6 right-6 z-[60] group"
+      className="floating-hire fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-30 group"
     >
       <motion.div
         animate={{ scale: [1, 1.05, 1] }}
@@ -39,11 +34,11 @@ export function FloatingHireMeButton() {
           <HireMeButton />
         </div>
       </motion.div>
-      
+
       <button
         onClick={handleDismiss}
-        className="absolute -top-2 -right-2 w-5 h-5 bg-background border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md hover:bg-secondary"
-        aria-label="Dismiss"
+        className="absolute -top-2 -right-2 w-5 h-5 bg-background border border-border rounded-full flex items-center justify-center md:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity shadow-md hover:bg-secondary"
+        aria-label="Dismiss Hire Me"
       >
         <X className="w-3 h-3 text-muted-foreground" />
       </button>

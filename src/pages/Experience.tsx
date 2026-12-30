@@ -10,13 +10,28 @@ const experiences = [
     title: "Associate Full Stack Engineer",
     company: "CloudRaft",
     location: "Remote",
-    period: "April 2025 - Oct 2025",
+    period: "July 2025 - Oct 2025",
     description: [
-      "Led frontend development for a client SaaS MVP platform, converted Figma designs into responsive UI using React.js, TypeScript, Tailwind CSS.",
-      "Integrated all major backend APIs including authentication (email/password, Google OAuth), Stripe APIs to manage user subscriptions, plan tiers, payment methods, and automatic billing workflows, logs/metrics APIs for getting live status of running and existing jobs.",
-      "Utilized Redux for state management to handle complex user and subscription flows. Additionally wrote frontend tests cases using Jest and React Testing Library to ensure component stability and correctness.",
-      "Improved the performance of the website by 60% (Next.js + TypeScript + Tailwind CSS)",
-      "Resolved major JavaScript errors on the website, added new landing pages, and enhanced mobile responsiveness for better user experience.",
+      "Developed a full-stack internal Service Desk application using React.js, TypeScript, Supabase, Tailwind CSS, and Mantine UI, enabling clients to raise support tickets and admins to manage, track, and resolve issues.",
+      "Implemented RBAC authentication, ticket management, real-time updates, live chat, files and image attachments, SLA tracking, advanced filtering, and timestamped ticket activity for clientadmin support workflows.",
+      "Improved CloudRaft website performance upto 60% by optimizing the Next.js application, while also resolving major JavaScript errors and improving mobile responsiveness.",
+      "Published a technical blog on Kubernetes application deployment best practices on the CloudRaft website.",
+    ],
+    type: "work",
+    current: false,
+  },
+  {
+    title: "Frontend Developer Intern",
+    company: "CloudRaft",
+    location: "Remote",
+    period: "April 2025 - July 2025",
+    description: [
+      "Led frontend development team for a client SaaS MVP, translating Figma designs into a scalable responsive web application using React.js, TypeScript, and Tailwind CSS.",
+      "Integrated all major golang backend Rest APIs across authentication, including email/password and Google OAuth, password reset, account invitations, and account management.",
+      "Implemented Stripe billing and subscription workflows through backend APIs, including plan management, payment methods, billing history, and account creation/change flows.",
+      "Built core SaaS functionality including role-based access for admins/users, credit tracking, compression job management, job history, and account management.",
+      "Integrated backend logs and metrics APIs for getting live status of running and existing jobs to display compression-job status information in the frontend, and used Redux for state management across complex user, account, and subscription flows.",
+      "Developed frontend tests with Jest and React Testing Library, resolved TypeScript/runtime issues, and optimized Rest APIs request handling to improve application stability.",
     ],
     type: "work",
     current: false,
@@ -52,9 +67,7 @@ const education = [
   {
     title: "Bachelor of Technology (B.Tech)",
     institution: "Deogiri Institute of Engineering and Management Studies",
-    location: "Aurangabad, Maharashtra",
     period: "2020 - 2024",
-    details: "CGPA: 7.71",
     type: "education",
   },
 ];
@@ -73,18 +86,18 @@ const itemVariants = {
 };
 
 const chipClass =
-  "inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/70 bg-white border border-zinc-200 px-3 py-1 rounded-full";
+  "inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/70 bg-card border border-zinc-200 dark:border-border px-3 py-1 rounded-full";
 
 const Experience = () => {
   return (
     <Layout>
       <SEO
         title="Experience"
-        description="Professional experience as a Full Stack Engineer at CloudRaft, working with React, TypeScript, and cloud technologies. View my work history and education."
+        description="My experience at CloudRaft as a Frontend Developer Intern and Associate Full Stack Engineer, earlier roles, and education."
         keywords="DevOps Engineer, Full Stack Engineer, CloudRaft, React Developer, TypeScript, Work Experience, Software Engineer, Frontend Developer"
         url="https://amanpandey-portfolio.vercel.app/experience"
       />
-      <section className="py-16 md:py-20 min-h-screen relative overflow-hidden bg-muted">
+      <section className="experience-page classic-section min-h-screen relative overflow-hidden bg-muted pb-16 md:pb-20">
         <div className="absolute inset-0 -z-10 pointer-events-none">
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-200/50 rounded-full blur-[130px]" />
           <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-sky-200/50 rounded-full blur-[110px]" />
@@ -92,6 +105,7 @@ const Experience = () => {
 
         <div className="container mx-auto px-6 max-w-5xl">
           <SectionHeading
+            as="h1"
             title="Experience"
             subtitle="My professional journey and educational background"
           />
@@ -119,16 +133,16 @@ const Experience = () => {
             animate="visible"
             className="space-y-6 mb-20"
           >
-            {experiences.map((exp, index) => (
+            {experiences.map((exp) => (
               <motion.div
                 key={exp.title + exp.company}
                 variants={itemVariants}
                 className="relative md:pl-12"
               >
-                <div className="absolute left-0 top-8 bottom-0 w-px bg-zinc-300 hidden md:block" />
-                <div className="absolute -left-[7px] md:left-0 top-8 w-4 h-4 rounded-full border-4 border-[#F6F8F7] bg-emerald-500 hidden md:block" />
+                <div className="absolute left-2 top-8 bottom-0 w-px bg-zinc-300 dark:bg-border hidden md:block" />
+                <div className="absolute left-0 top-8 w-4 h-4 rounded-full border-4 border-[#F6F8F7] dark:border-muted bg-emerald-500 hidden md:block" />
 
-                <div className="rounded-2xl border-2 border-zinc-200 bg-white shadow-sm hover:shadow-xl hover:shadow-zinc-900/10 hover:border-zinc-300 transition-all duration-300 p-6 md:p-8">
+                <div className="rounded-2xl border-2 border-zinc-200 dark:border-border bg-card shadow-sm hover:shadow-xl hover:shadow-zinc-900/10 hover:border-zinc-300 dark:hover:border-emerald-400/50 transition-all duration-300 p-6 md:p-8">
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
                     <div>
                       <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
@@ -145,7 +159,7 @@ const Experience = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 font-bold text-emerald-700">
+                      <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-400">
                         <Building2 size={16} />
                         <span>{exp.company}</span>
                       </div>
@@ -162,7 +176,7 @@ const Experience = () => {
                     </div>
                   </div>
 
-                  <div className="border-t border-zinc-100 pt-5">
+                  <div className="border-t border-zinc-100 dark:border-border pt-5">
                     <ul className="space-y-3.5">
                       {exp.description.map((item, i) => (
                         <li
@@ -203,28 +217,19 @@ const Experience = () => {
               <motion.div
                 key={edu.title}
                 variants={itemVariants}
-                className="rounded-2xl border-2 border-zinc-200 bg-white shadow-sm hover:shadow-xl hover:shadow-zinc-900/10 hover:border-zinc-300 transition-all duration-300 p-6 md:p-8"
+                className="rounded-2xl border-2 border-zinc-200 dark:border-border bg-card shadow-sm hover:shadow-xl hover:shadow-zinc-900/10 hover:border-zinc-300 dark:hover:border-emerald-400/50 transition-all duration-300 p-6 md:p-8"
               >
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                   <div>
                     <h3 className="font-display text-xl font-bold text-foreground mb-1">
                       {edu.title}
                     </h3>
-                    <p className="font-bold text-emerald-700 mb-4">{edu.institution}</p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className={chipClass}>
-                        <Calendar size={14} className="text-sky-600" />
-                        {edu.period}
-                      </span>
-                      <span className={chipClass}>
-                        <MapPin size={14} className="text-sky-600" />
-                        {edu.location}
-                      </span>
-                    </div>
+                    <p className="font-bold text-emerald-700 dark:text-emerald-400">{edu.institution}</p>
                   </div>
-                  <div className="inline-flex w-fit items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 text-white font-bold text-sm self-start md:self-auto">
-                    {edu.details}
-                  </div>
+                  <span className={`${chipClass} self-start shrink-0`}>
+                    <Calendar size={14} className="text-sky-600" />
+                    {edu.period}
+                  </span>
                 </div>
               </motion.div>
             ))}

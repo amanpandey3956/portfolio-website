@@ -1,316 +1,197 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Loader2, Mail, MapPin, Linkedin, Github, Copy, Check, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { useToast } from "@/hooks/use-toast";
+import { useRef, useState, type FormEvent } from "react";
+import { useInView } from "framer-motion";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  ArrowUpRight,
+  BriefcaseBusiness,
+  Check,
+  CodeXml,
+  Copy,
+  Loader2,
+  MessageCircle,
+  Send,
+  UsersRound,
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { email, socials } from "@/lib/profile";
+import "./contact.css";
 
-const purposeOptions = [
-  { value: "job-opportunity", label: "Job Opportunity" },
-  { value: "freelance", label: "Freelance Project" },
-  { value: "collaboration", label: "Collaboration" },
-  { value: "general", label: "General Inquiry" },
+const topics = [
+  { value: "job-opportunity", label: "Hiring", icon: BriefcaseBusiness },
+  { value: "freelance", label: "Freelance", icon: CodeXml },
+  { value: "collaboration", label: "Collaboration", icon: UsersRound },
+  { value: "general", label: "Other", icon: MessageCircle },
 ];
 
-const email = "amanpnd01@gmail.com";
-
-const socials = [
-  { icon: Github, href: "https://github.com/amanpandey3956", label: "GitHub" },
-  { icon: Linkedin, href: "https://www.linkedin.com/in/amanpandey1213/", label: "LinkedIn" },
-];
-
-const inputClass =
-  "h-12 bg-white border-zinc-300 text-foreground placeholder:text-foreground/40 focus:border-emerald-500 focus-visible:border-emerald-500 focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0";
-
-export function ContactSection() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [purpose, setPurpose] = useState("");
+function ContactIntro() {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
-  const handleCopyEmail = async () => {
+  async function copyEmail() {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
-      toast({
-        title: "Email copied!",
-        description: email,
-      });
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      toast({
-        title: "Failed to copy",
-        description: "Please copy the email manually",
-        variant: "destructive",
-      });
+    } catch {
+      toast({ title: "Couldn’t copy the address", description: email });
     }
-  };
+  }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsLoading(true);
+  return (
+    <div className="contact-intro">
+      <div className="contact-title">
+        <img src="/art/mail-cat.svg" alt="" width={180} height={138} loading="lazy" />
+        <h2 id="contact-heading">
+          Let’s talk<span>.</span>
+        </h2>
+      </div>
+      <p>
+        I'm currently open to new opportunities, freelance projects, and collaborations in
+        the DevOps, SRE, and cloud-native space.
+      </p>
+      <div className="contact-email">
+        <a href={`mailto:${email}`}>{email}</a>
+        <button
+          type="button"
+          onClick={copyEmail}
+          aria-label="Copy email address"
+          title={copied ? "Copied" : "Copy email address"}
+        >
+          {copied ? <Check size={17} /> : <Copy size={17} />}
+        </button>
+        <span role="status" className="sr-only">{copied && "Email copied"}</span>
+      </div>
+      <div className="contact-socials">
+        {socials.filter(({ href }) => href.startsWith("https")).map(({ label, icon: Icon, href }) => (
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+            <Icon size={17} /> {label} <ArrowUpRight size={15} />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+export function ContactSection() {
+  const section = useRef<HTMLElement>(null);
+  const inView = useInView(section);
+  const [isLoading, setIsLoading] = useState(false);
+  const [purpose, setPurpose] = useState("");
+  const { toast } = useToast();
+  const isRecruiter = purpose === "job-opportunity";
 
-    formData.append("purpose", purpose);
-
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
 
     if (!accessKey) {
-      toast({
-        title: "Configuration error",
-        description: "Web3Forms API key is missing.",
-      });
-      setIsLoading(false);
+      toast({ title: "Form unavailable", description: `Please email me at ${email}.` });
       return;
     }
 
-    formData.append("access_key", accessKey);
-
+    data.set("access_key", accessKey);
+    setIsLoading(true);
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: formData,
+        headers: { Accept: "application/json" },
+        body: data,
       });
+      if (!response.ok || !(await response.json()).success) throw new Error("Submission failed");
 
-      const result = await res.json();
-
-      if (result.success) {
-        toast({
-          title: "Message sent!",
-          description: "Thanks for reaching out. I'll get back to you soon!",
-        });
-        form.reset();
-        setPurpose("");
-      } else {
-        throw new Error(result.message);
-      }
-    } catch (error) {
+      form.reset();
+      setPurpose("");
+      toast({ title: "Message sent!", description: "Thanks for reaching out. I’ll be in touch." });
+    } catch {
       toast({
-        title: "Failed to send message",
-        description: "Something went wrong. Please try again later.",
+        title: "Couldn’t send your message",
+        description: `Try again or email me at ${email}.`,
       });
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const isRecruiter = purpose === "job-opportunity";
+  }
 
   return (
-    <section id="contact" className="py-20 md:py-24 relative overflow-hidden">
-      <div className="absolute inset-0 -z-10 pointer-events-none">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a04_1px,transparent_1px),linear-gradient(to_bottom,#0f172a04_1px,transparent_1px)] bg-[size:48px_48px]" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-emerald-100/50 rounded-full blur-[120px]" />
-      </div>
-
-      <div className="container mx-auto px-6">
-        <SectionHeading
-          eyebrow="Contact"
-          title="Get In Touch"
-          subtitle="Whether you're a recruiter, collaborator, or have a project in mind — let's connect"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6 }}
-          className="mt-12 grid lg:grid-cols-2 max-w-6xl mx-auto rounded-3xl overflow-hidden border border-zinc-200 shadow-2xl shadow-zinc-900/10"
-        >
-          <div className="bg-[#0A1F17] p-8 sm:p-12 text-white flex flex-col min-w-0">
-            <div className="flex-1">
-              <span className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-400">
-                Let's Talk
-              </span>
-              <h3 className="font-display mt-4 text-3xl sm:text-4xl font-bold leading-tight">
-                Have an idea?
-                <br />
-                Let's build it together.
-              </h3>
-              <p className="mt-4 text-white/70 leading-relaxed">
-                I'm currently open to new opportunities, freelance projects, and
-                collaborations in the DevOps, SRE, and cloud-native space.
-              </p>
-
-              <div className="mt-8 flex items-center gap-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
-                </span>
-                <span className="text-sm font-bold text-emerald-400">Currently Available</span>
-              </div>
-
-              <div className="mt-8 space-y-4">
-                <button
-                  onClick={handleCopyEmail}
-                  className="group flex w-full min-w-0 items-center gap-4 rounded-2xl bg-white/5 border border-white/15 p-4 hover:bg-white/10 transition-colors"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-400">
-                    {copied ? <Check size={19} /> : <Mail size={19} />}
-                  </span>
-                  <span className="flex-1 min-w-0 text-left">
-                    <span className="block text-xs font-medium text-white/50">Email</span>
-                    <span className="block text-sm font-bold break-all">{copied ? "Copied!" : email}</span>
-                  </span>
-                  <Copy size={16} className="shrink-0 text-white/40 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block" />
-                </button>
-
-                <div className="flex min-w-0 items-center gap-4 rounded-2xl bg-white/5 border border-white/15 p-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-400/15 text-teal-400">
-                    <MapPin size={19} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-medium text-white/50">Location</span>
-                    <span className="block text-sm font-bold break-words">Maharashtra, India</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-10 pt-8 border-t border-white/10">
-              <p className="text-xs font-medium text-white/50 mb-4">Find me on</p>
-              <div className="flex gap-3">
-                {socials.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.label}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-white/80 hover:bg-emerald-400 hover:text-[#0A1F17] hover:border-emerald-400 transition-colors"
-                  >
-                    <social.icon size={17} />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-8 sm:p-12 min-w-0">
-            <form onSubmit={handleSubmit} className="space-y-6 min-w-0">
-              <div className="space-y-2">
-                <label htmlFor="purpose" className="text-sm font-bold text-foreground">
-                  Purpose of Contact
-                </label>
-                <Select value={purpose} onValueChange={setPurpose} required>
-                  <SelectTrigger className={inputClass}>
-                    <SelectValue placeholder="Select a purpose" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white border-zinc-200">
-                    {purposeOptions.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-bold text-foreground">
-                    Name
-                  </label>
-                  <Input id="name" name="name" placeholder="Your name" required className={inputClass} />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-bold text-foreground">
-                    Email
-                  </label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="your@email.com"
+    <section
+      id="contact"
+      ref={section}
+      data-in-view={inView || undefined}
+      className="shell portfolio-section contact-section"
+      aria-labelledby="contact-heading"
+    >
+      <ContactIntro />
+      <form className="contact-form" onSubmit={handleSubmit} aria-busy={isLoading}>
+        <fieldset disabled={isLoading} className="contact-fields">
+          <fieldset className="contact-topics">
+            <legend>Topic</legend>
+            <div>
+              {topics.map(({ value, label, icon: Icon }) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    className="sr-only"
+                    name="purpose"
+                    value={value}
+                    checked={purpose === value}
+                    onChange={() => setPurpose(value)}
                     required
-                    className={inputClass}
                   />
-                </div>
-              </div>
-
-              {isRecruiter && (
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <div className="space-y-2">
-                    <label htmlFor="company" className="text-sm font-bold text-foreground">
-                      Company
-                    </label>
-                    <Input id="company" name="company" placeholder="Company name" className={inputClass} />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="role" className="text-sm font-bold text-foreground">
-                      Role / Position
-                    </label>
-                    <Input
-                      id="role"
-                      name="role"
-                      placeholder="e.g. Frontend Engineer"
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <label htmlFor="subject" className="text-sm font-bold text-foreground">
-                  Subject
+                  <Icon size={16} /> {label}
                 </label>
-                <Input id="subject" name="subject" placeholder="What's this about?" required className={inputClass} />
-              </div>
+              ))}
+            </div>
+          </fieldset>
 
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-bold text-foreground">
-                  Message
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  placeholder={
-                    isRecruiter
-                      ? "Tell me about the role, team, and what you're looking for..."
-                      : "Tell me about your project..."
-                  }
-                  rows={4}
-                  required
-                  className="bg-white border-zinc-300 text-foreground placeholder:text-foreground/40 focus:border-emerald-500 focus-visible:border-emerald-500 focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full bg-foreground text-background hover:bg-emerald-700 hover:text-white text-base rounded-xl h-12 shadow-lg shadow-zinc-900/10 group"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    Send Message
-                    <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </>
-                )}
-              </Button>
-            </form>
+          <div className="contact-row">
+            <label>
+              Name
+              <input id="name" name="name" autoComplete="name" placeholder="Your name" required />
+            </label>
+            <label>
+              Email
+              <input id="email" type="email" name="email" autoComplete="email" placeholder="you@example.com" required />
+            </label>
           </div>
-        </motion.div>
-      </div>
+
+          {isRecruiter && (
+            <div className="contact-row">
+              <label>
+                Company <span>(optional)</span>
+                <input id="company" name="company" autoComplete="organization" placeholder="Company name" />
+              </label>
+              <label>
+                Role <span>(optional)</span>
+                <input id="role" name="role" placeholder="e.g. DevOps Engineer" />
+              </label>
+            </div>
+          )}
+
+          <label>
+            Subject
+            <input id="subject" name="subject" placeholder="A short summary" required />
+          </label>
+
+          <label>
+            Message
+            <textarea
+              id="message"
+              name="message"
+              rows={4}
+              placeholder={isRecruiter ? "Tell me about the role and the team…" : "Write your message here…"}
+              required
+            />
+          </label>
+          <button className="action action-primary send-message" type="submit">
+            {isLoading ? (
+              <><Loader2 className="animate-spin" size={18} /> Sending…</>
+            ) : (
+              <>Send Message <Send size={18} /></>
+            )}
+          </button>
+        </fieldset>
+      </form>
     </section>
   );
 }
